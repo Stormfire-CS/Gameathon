@@ -1,12 +1,15 @@
 package edu.carroll.cs341.web.controller;
 
 import edu.carroll.cs341.jpa.model.User;
+import edu.carroll.cs341.service.FamilyMembershipServiceImpl;
 import edu.carroll.cs341.service.GamesOwnedService;
 import edu.carroll.cs341.service.GamesService;
 import edu.carroll.cs341.web.form.CreateGameForm;
 import edu.carroll.cs341.web.form.EditGameForm;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -46,6 +49,11 @@ public class AddGameController {
     private final GamesOwnedService gamesOwnedService;
 
     /**
+     * Logger used to record service operations and validation outcomes.
+     */
+    private static final Logger log = LoggerFactory.getLogger(AddGameController.class);
+
+    /**
      * Constructs the controller with the service required to manage games.
      *
      * @param gamesService service for retrieving and adding games
@@ -67,7 +75,9 @@ public class AddGameController {
     public String addGame(HttpSession session, Model model) {
         // If the user is not logged in, redirect to the login page.
         User user = (User) session.getAttribute("loggedInUser");
+        log.info("addGame: '{}' tried to access addGamePage", user);
         if (user == null) {
+            log.warn("addGame: no logged in user found");
             return "redirect:/login";
         }
 
@@ -97,12 +107,16 @@ public class AddGameController {
 
         // Check if the user is logged in, redirects to the login page if not.
         User user = (User) session.getAttribute("loggedInUser");
+        log.info("addGame: '{}' tried to add game '{}'", user, addGameForm.getGameName());
         if (user == null) {
+            log.warn("addGame: no logged in user found");
             return "redirect:/login";
         }
 
         // If there are validation errors, return to the add game page.
         if (result.hasErrors()) {
+            log.warn("addGame: validation errors found when user tried adding game, game name: '{}', min players: '{}', max players: '{}'",
+                    addGameForm.getGameName(), addGameForm.getMaxPlayers(), addGameForm.getMinPlayers());
             model.addAttribute("user", user);
             model.addAttribute("availableGames", gamesService.getAvailableGames(user));
             model.addAttribute("editGameForm", new EditGameForm());
@@ -118,6 +132,9 @@ public class AddGameController {
 
         // If the game could not be added, return to the add game page.
         if (!added) {
+            log.warn("addGame: game failed to be added with the following information: game name: '{}', min players: '{}', max players: '{}'",
+                    addGameForm.getGameName(), addGameForm.getMaxPlayers(), addGameForm.getMinPlayers());
+
             result.addError(new ObjectError(
                     "globalError",
                     "The game could not be added. Check that the game doesn't already exist."
@@ -157,18 +174,23 @@ public class AddGameController {
 
         // Check if the user is logged in, redirects to the login page if not.
         User user = (User) session.getAttribute("loggedInUser");
+        log.info("editGame: '{}' tried to edit game '{}'", user, editGameForm.getGameID());
         if (user == null) {
+            log.warn("editGame: no logged in user found");
             return "redirect:/login";
         }
 
         // Check if the user has selected a game to edit.
         if (editGameForm.getGameID() == null) {
+            log.warn("editGame: user '{}' tried to edit game but did not select a game", user);
             result.addError(new ObjectError("globalError", "Please select a game to edit."
             ));
         }
 
         // Check if the user has provided valid input.
         if (result.hasErrors()) {
+            log.warn("editGame: validation errors found when user tried editing game, game name: '{}', game id: '{}', min players: '{}', max players: '{}'"
+                    , editGameForm.getGameName(), editGameForm.getGameID(), editGameForm.getMinPlayers(), editGameForm.getMaxPlayers());
             model.addAttribute("user", user);
             model.addAttribute("availableGames", gamesService.getAvailableGames(user));
             model.addAttribute("addGameForm", new CreateGameForm());
@@ -186,6 +208,8 @@ public class AddGameController {
 
         // Check if the game was edited successfully
         if (!edited) {
+            log.warn("editGame: game failed to be edited with the following information: game name: '{}', game id: '{}', min players: '{}', max players: '{}'"
+                    , editGameForm.getGameName(), editGameForm.getGameID(), editGameForm.getMinPlayers(), editGameForm.getMaxPlayers());
             result.addError(new ObjectError(
                     "globalError",
                     "The game could not be edited. Check that the new game name is not already in use."
@@ -221,7 +245,9 @@ public class AddGameController {
 
         // Check if the user is logged in, redirects to the login page if not.
         User user = (User) session.getAttribute("loggedInUser");
+        log.info("removeGame: '{}' tried to remove game with id '{}'", user, gameID);
         if (user == null) {
+            log.warn("removeGame: no logged in user found");
             return "redirect:/login";
         }
 
@@ -230,6 +256,7 @@ public class AddGameController {
 
         // Check if the game is still associated with owned games.
         if (referenceCount > 0) {
+            log.warn("removeGame: game with id '{}' is still associated with '{}' owned games", gameID, referenceCount);
             model.addAttribute("removeGameError",
                     "This game cannot be removed because it is still associated with " +
                             referenceCount + " of your collection entries.");
@@ -279,7 +306,9 @@ public class AddGameController {
 
         // Check if the user is logged in, redirects to the login page if not.
         User user = (User) session.getAttribute("loggedInUser");
+        log.info("getGameReferenceCount: '{}' requested reference count for game with id '{}'", user, gameID);
         if (user == null) {
+            log.warn("getGameReferenceCount: no logged in user found");
             return 0;
         }
 
