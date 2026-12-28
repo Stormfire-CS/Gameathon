@@ -1,6 +1,8 @@
 package edu.carroll.cs341.web.controller;
 
 import jakarta.servlet.http.HttpSession;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PostMapping;
 
@@ -20,6 +22,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 public class LogoutController {
 
     /**
+     * Logger used to record controller operations and validation outcomes.
+     */
+    private final Logger log = LoggerFactory.getLogger(LogoutController.class);
+
+    /**
      * Logs out the current user by invalidating their HTTP session.
      *
      * @param session the HTTP session associated with the current user
@@ -27,6 +34,9 @@ public class LogoutController {
      */
     @PostMapping("/logout")
     public String logout(HttpSession session) {
+
+        log.info("logout: User '{}' logged out.", session.getAttribute("loggedInUser"));
+
         // End the current user's session.
         session.invalidate();
 
