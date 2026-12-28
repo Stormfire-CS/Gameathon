@@ -3,6 +3,8 @@ package edu.carroll.cs341.web.controller;
 import edu.carroll.cs341.jpa.model.User;
 import edu.carroll.cs341.service.GamesOwnedService;
 import jakarta.servlet.http.HttpSession;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,6 +28,11 @@ public class ViewGamesController {
      * Service used to retrieve games owned by a user.
      */
     private final GamesOwnedService gamesOwnedService;
+
+    /**
+     * Logger used to record controller operations and validation outcomes.
+     */
+    private final Logger log = LoggerFactory.getLogger(ViewGamesController.class);
 
     /**
      * Constructs the controller with the service required to retrieve
@@ -52,7 +59,9 @@ public class ViewGamesController {
     public String viewGamesPage(HttpSession session, Model model) {
         // Ensures the user is logged in, and if not redirects to the login page.
         User user = (User) session.getAttribute("loggedInUser");
+        log.info("viewGamesPage: User '{}' tried to access view games page", user);
         if (user == null) {
+            log.warn("viewGamesPage: User tried to access view games page without logging in");
             return "redirect:/login";
         }
 
