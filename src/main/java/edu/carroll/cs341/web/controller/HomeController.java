@@ -2,6 +2,8 @@ package edu.carroll.cs341.web.controller;
 
 import edu.carroll.cs341.jpa.model.User;
 import jakarta.servlet.http.HttpSession;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,6 +25,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 public class HomeController {
 
     /**
+     * Logger used to record controller operations and validation outcomes.
+     */
+    private final Logger log = LoggerFactory.getLogger(HomeController.class);
+
+    /**
      * Displays the application's home page.
      * Adds the logged-in user to the model so the view can access their information.
      *
@@ -35,7 +42,9 @@ public class HomeController {
     public String homePage(HttpSession session, Model model) {
         // Ensures the user is logged in, and if not redirects to the login page.
         User user = (User) session.getAttribute("loggedInUser");
+        log.info("homePage get: User '{}' requested home page", user);
         if (user == null) {
+            log.warn("homePage get: User not logged in");
             return "redirect:/login";
         }
 
