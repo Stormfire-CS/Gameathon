@@ -5,6 +5,8 @@ import edu.carroll.cs341.service.UserService;
 import edu.carroll.cs341.web.form.CreateUserForm;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -37,6 +39,11 @@ public class SignUpController {
     private final UserService userService;
 
     /**
+     * Logger used to record controller operations and validation outcomes.
+     */
+    private final Logger log = LoggerFactory.getLogger(SignUpController.class);
+
+    /**
      * Constructs the sign-up controller with the service required to
      * handle user registration.
      *
@@ -55,6 +62,7 @@ public class SignUpController {
      */
     @GetMapping("/signUpPage")
     public String signUpGet(Model model) {
+        log.info("signUpGet: User tried to access sign-up page");
         // Provide a new form object for the user to complete.
         model.addAttribute("createUserForm", new CreateUserForm());
         return "signUpPage";
@@ -76,8 +84,10 @@ public class SignUpController {
      */
     @PostMapping("/signUpPage")
     public String signUpPost(@Valid @ModelAttribute CreateUserForm createUserForm, BindingResult result, HttpSession session) {
+        log.info("signUpPost: User with username '{}' submitted sign-up form", createUserForm.getUsername());
         // Return to the form if any field-level validation rules fail.
         if (result.hasErrors()) {
+            log.warn("signUpPost: User submitted sign-up form with validation errors");
             return "signUpPage";
         }
 
@@ -86,6 +96,7 @@ public class SignUpController {
 
         // Check whether the username is available and the passwords match.
         if (user == null) {
+            log.warn("signUpPost: User submitted sign-up form that failed to create a new user");
             // Add a form-level error when registration details are invalid.
             result.addError(new ObjectError("globalError", "Username already exists"));
             return "signUpPage";
