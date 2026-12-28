@@ -7,6 +7,8 @@ import edu.carroll.cs341.service.FamilyService;
 import edu.carroll.cs341.web.form.FamilyNameForm;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -47,6 +49,11 @@ public class EditFamilyController {
     private final FamilyMembershipService familyMembershipService;
 
     /**
+     * Logger used to record controller operations and validation outcomes.
+     */
+    private final Logger log = LoggerFactory.getLogger(EditFamilyController.class);
+
+    /**
      * Constructs the controller with the services required to manage
      * family information and family membership.
      *
@@ -72,7 +79,9 @@ public class EditFamilyController {
     public String addFamilyPage(HttpSession session, Model model) {
         // Ensure the user is logged in, redirect to login page if not.
         User user = (User) session.getAttribute("loggedInUser");
+        log.info("addFamilyPage: User '{}' attempted to access family management page", user);
         if (user == null) {
+            log.warn("addFamilyPage: User attempted to access family management page without logging in");
             return "redirect:/login";
         }
 
@@ -102,13 +111,16 @@ public class EditFamilyController {
     public String acceptFamilyMember(HttpSession session, Long membershipID) {
         // Ensure the user is logged in, redirect to login page if not.
         User user = (User) session.getAttribute("loggedInUser");
+        log.info("acceptFamilyMember: User '{}' attempted to accept family membership request with ID {}", user, membershipID);
         if (user == null) {
+            log.warn("acceptFamilyMember: User attempted to accept family membership request without logging in");
             return "redirect:/login";
         }
 
         // Retrieve the membership record from the service layer.
         FamilyMembership membership = familyMembershipService.getMembershipByID(membershipID);
         if (membership == null) {
+            log.warn("acceptFamilyMember: User attempted to accept family membership request with ID {} that does not exist", membershipID);
             return "redirect:/addFamilyPage";
         }
 
@@ -132,7 +144,9 @@ public class EditFamilyController {
     public String rejectFamilyMember(HttpSession session, Long membershipID) {
         // Ensure the user is logged in, redirect to login page if not.
         User user = (User) session.getAttribute("loggedInUser");
+        log.info("rejectFamilyMember: User '{}' attempted to reject family membership request with ID {}", user, membershipID);
         if (user == null) {
+            log.warn("rejectFamilyMember: User attempted to reject family membership request without logging in");
             return "redirect:/login";
         }
 
@@ -141,6 +155,7 @@ public class EditFamilyController {
 
         // If the membership record cannot be found, redirect to the family page.
         if (membership == null) {
+            log.warn("rejectFamilyMember: User attempted to reject family membership request with ID {} that does not exist", membershipID);
             return "redirect:/addFamilyPage";
         }
 
@@ -169,13 +184,16 @@ public class EditFamilyController {
                                BindingResult bindingResult,
                                Model model) {
         User user = (User) session.getAttribute("loggedInUser");
-        // Ensure the user is logged in, redirect to login page if not.
+        log.info("renameFamily: User '{}' attempted to rename family to '{}'", user, familyNameForm.getFamilyName());
         if (user == null) {
+            log.warn("renameFamily: User attempted to rename family without logging in");
             return "redirect:/login";
         }
 
         // If the form has errors, return to the edit family page.
         if (bindingResult.hasErrors()) {
+            log.warn("renameFamily: User '{}' failed to rename family with the following information: family name: '{}'"
+                    , user, familyNameForm.getFamilyName());
             model.addAttribute("user", user);
             model.addAttribute("members", familyMembershipService.getFamilyMembers(user));
             model.addAttribute("family", familyMembershipService.getFamilyForUser(user));
@@ -201,7 +219,9 @@ public class EditFamilyController {
     public String removeFamilyMember(HttpSession session, Long membershipID) {
         // Ensure the user is logged in, redirect to login page if not.
         User user = (User) session.getAttribute("loggedInUser");
+        log.info("removeFamilyMember: User '{}' attempted to remove family member with ID {}", user, membershipID);
         if (user == null) {
+            log.warn("removeFamilyMember: User attempted to remove family member without logging in");
             return "redirect:/login";
         }
 
@@ -225,7 +245,9 @@ public class EditFamilyController {
     public String makeFamilyMemberAdmin(HttpSession session, Long membershipID) {
         // Ensure the user is logged in, redirect to login page if not.
         User user = (User) session.getAttribute("loggedInUser");
+        log.info("makeFamilyMemberAdmin: User '{}' attempted to make family member with ID {} an administrator", user, membershipID);
         if (user == null) {
+            log.warn("makeFamilyMemberAdmin: User attempted to make family member an administrator without logging in");
             return "redirect:/login";
         }
 
@@ -246,7 +268,9 @@ public class EditFamilyController {
     public String deleteFamily(HttpSession session) {
         // Ensure the user is logged in, redirect to login page if not.
         User user = (User) session.getAttribute("loggedInUser");
+        log.info("deleteFamily: User '{}' attempted to delete family", user);
         if (user == null) {
+            log.warn("deleteFamily: User attempted to delete family without logging in");
             return "redirect:/login";
         }
 
