@@ -4,6 +4,8 @@ import edu.carroll.cs341.jpa.model.User;
 import edu.carroll.cs341.service.FamilyMembershipService;
 import edu.carroll.cs341.service.FamilyService;
 import jakarta.servlet.http.HttpSession;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,6 +35,11 @@ public class JoinFamilyController {
     private final FamilyMembershipService familyMembershipService;
 
     /**
+     * Logger used to record controller operations and validation outcomes.
+     */
+    private final Logger log = LoggerFactory.getLogger(JoinFamilyController.class);
+
+    /**
      * Constructs the controller with the service required to manage
      * family membership operations.
      *
@@ -54,7 +61,9 @@ public class JoinFamilyController {
     public String joinFamilyPage(HttpSession session, Model model) {
         // Ensures the user is logged in, and if not redirects to the login page.
         User user = (User) session.getAttribute("loggedInUser");
+        log.info("joinFamilyPage get: User '{}' requested join family page", user);
         if (user == null) {
+            log.info("joinFamilyPage get: User not logged in, redirecting to login page");
             return "redirect:/login";
         }
 
@@ -76,7 +85,9 @@ public class JoinFamilyController {
     public String requestToJoinFamily(HttpSession session, Long familyID) {
         // Ensures the user is logged in, and if not redirects to the login page.
         User user = (User) session.getAttribute("loggedInUser");
+        log.info("requestToJoinFamily post: User '{}' requested to join family with ID {}", user, familyID);
         if (user == null) {
+            log.info("requestToJoinFamily post: User not logged in, redirecting to login page");
             return "redirect:/login";
         }
 
