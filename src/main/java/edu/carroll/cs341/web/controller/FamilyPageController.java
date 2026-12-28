@@ -6,6 +6,8 @@ import edu.carroll.cs341.service.FamilyMembershipService;
 import edu.carroll.cs341.service.FamilyService;
 import edu.carroll.cs341.service.GamesOwnedService;
 import jakarta.servlet.http.HttpSession;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -46,6 +48,11 @@ public class FamilyPageController {
     private final GamesOwnedService gamesOwnedService;
 
     /**
+     * Logger used to record controller operations and validation outcomes.
+     */
+    private final Logger log = LoggerFactory.getLogger(FamilyPageController.class);
+
+    /**
      * Constructs the controller with the services required to retrieve
      * family information and games owned by family members.
      *
@@ -73,7 +80,9 @@ public class FamilyPageController {
     public String familyPage(HttpSession session, Model model) {
         // Ensures the user is logged in, and if not redirects to the login page.
         User user = (User) session.getAttribute("loggedInUser");
+        log.info("familyPage get: User '{}' requested family page", user);
         if (user == null) {
+            log.warn("familyPage get: User not logged in");
             return "redirect:/login";
         }
 
@@ -108,7 +117,9 @@ public class FamilyPageController {
     public String leaveFamily(HttpSession session) {
         // Ensures the user is logged in, and if not redirects to the login page.
         User user = (User) session.getAttribute("loggedInUser");
+        log.info("leaveFamily post: User '{}' requested to leave family", user);
         if (user == null) {
+            log.warn("leaveFamily post: User not logged in");
             return "redirect:/login";
         }
 
