@@ -8,6 +8,8 @@ import edu.carroll.cs341.service.GamesService;
 import edu.carroll.cs341.web.form.AddGameToCollectionForm;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -47,6 +49,11 @@ public class EditGameOwnedController {
     private final GamesOwnedService gamesOwnedService;
 
     /**
+     * Logger used to record controller operations and validation outcomes.
+     */
+    private final Logger log = LoggerFactory.getLogger(EditGameOwnedController.class);
+
+    /**
      * Constructs the controller with the services required to retrieve
      * available games and manage game ownership records.
      *
@@ -77,9 +84,11 @@ public class EditGameOwnedController {
             Model model) {
         // Retrieve the logged-in user from the session.
         User user = (User) session.getAttribute("loggedInUser");
-
+        log.info("editGameOwnedPage: User '{}' tried to access the edit game page for the game with id: '{}'"
+                , user, gameOwnedID);
         // Ensure the user is logged in, redirect to login page if not.
         if (user == null) {
+            log.warn("editGameOwnedPage: User attempted to access edit game page without logging in");
             return "redirect:/login";
         }
 
@@ -88,6 +97,7 @@ public class EditGameOwnedController {
 
         // Return to the collection page if the ownership record cannot be found.
         if (gameOwned == null) {
+            log.warn("editGameOwnedPage: User attempted to access edit game page for non-existent game with id: '{}'", gameOwnedID);
             return "redirect:/editCollectionPage";
         }
 
@@ -128,9 +138,11 @@ public class EditGameOwnedController {
                                        Model model, Long gameOwnedID) {
         // Retrieve the logged-in user from the session.
         User user = (User) session.getAttribute("loggedInUser");
-
+        log.info("editGameInCollection: User '{}' tried to edit game with id: '{}'"
+                , user, gameOwnedID);
         // Ensure the user is logged in, redirect to login page if not.
         if (user == null) {
+            log.warn("editGameInCollection: User attempted to edit game without logging in");
             return "redirect:/login";
         }
 
@@ -139,11 +151,14 @@ public class EditGameOwnedController {
 
         // Return to the collection page if the ownership record cannot be found.
         if (gameOwned == null) {
+            log.warn("editGameInCollection: User attempted to edit non-existent game with id: '{}'", gameOwnedID);
             return "redirect:/editCollectionPage";
         }
 
         // Redisplay the edit page if the submitted form contains validation errors.
         if (bindingResult.hasErrors()) {
+            log.warn("editGameInCollection: User '{}' failed to edit game with id: '{}' and year produced '{}'"
+                    , user, gameOwnedID, form.getYearProduced());
             model.addAttribute("user", user);
             model.addAttribute("gameOwned", gameOwned);
             model.addAttribute("games", gamesService.getAvailableGames(user));
