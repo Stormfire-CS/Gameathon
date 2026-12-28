@@ -5,6 +5,8 @@ import edu.carroll.cs341.service.UserService;
 import edu.carroll.cs341.web.form.EditNameForm;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -35,6 +37,11 @@ public class EditAccountController {
     UserService userService;
 
     /**
+     * Logger used to record controller operations and validation outcomes.
+     */
+    private final Logger log = LoggerFactory.getLogger(EditAccountController.class);
+
+    /**
      * Constructs the account editing controller.
      *
      * @param userService the service used to perform user account operations
@@ -59,7 +66,9 @@ public class EditAccountController {
 
         // Check if a user is logged in redirect to login page if not.
         User user = (User) session.getAttribute("loggedInUser");
+        log.info("editAccount get: User: '{}' tried to access account editing page", user);
         if (user == null) {
+            log.warn("editAccount get: No logged in user found");
             return "redirect:/login";
         }
 
@@ -90,12 +99,15 @@ public class EditAccountController {
     public String editAccountPost(HttpSession session, Model model, @Valid @ModelAttribute EditNameForm editNameForm, BindingResult bindingResult) {
         // Check if a user is logged in redirect to login page if not.
         User user = (User) session.getAttribute("loggedInUser");
+        log.info("editAccount post: User: '{}' tried to edit account name", user);
         if (user == null) {
+            log.warn("editAccount post: No logged in user found");
             return "redirect:/login";
         }
 
         // If the form contains validation errors, return to the account editing page.
         if (bindingResult.hasErrors()) {
+            log.warn("editAccount post: Validation errors found with submitted name: '{}'", editNameForm.getName());
             model.addAttribute("user", user);
             return "editAccount";
         }
