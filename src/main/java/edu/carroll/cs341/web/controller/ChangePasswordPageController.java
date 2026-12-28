@@ -37,7 +37,7 @@ public class ChangePasswordPageController {
     private final UserService userService;
 
     /**
-     * Logger used to record service operations and validation outcomes.
+     * Logger used to record controller operations and validation outcomes.
      */
     private static final Logger log = LoggerFactory.getLogger(ChangePasswordPageController.class);
 

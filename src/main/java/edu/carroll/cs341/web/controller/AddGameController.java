@@ -49,7 +49,7 @@ public class AddGameController {
     private final GamesOwnedService gamesOwnedService;
 
     /**
-     * Logger used to record service operations and validation outcomes.
+     * Logger used to record controller operations and validation outcomes.
      */
     private static final Logger log = LoggerFactory.getLogger(AddGameController.class);
 

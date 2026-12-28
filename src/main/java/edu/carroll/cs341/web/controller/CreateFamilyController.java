@@ -5,6 +5,8 @@ import edu.carroll.cs341.service.FamilyService;
 import edu.carroll.cs341.web.form.FamilyNameForm;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -38,6 +40,11 @@ public class CreateFamilyController {
     private final FamilyService familyService;
 
     /**
+     * Logger used to record controller operations and validation outcomes.
+     */
+    private final Logger log = LoggerFactory.getLogger(CreateFamilyController.class);
+
+    /**
      * Constructs the controller with the service required to manage families.
      *
      * @param familyService service for family-related operations
@@ -63,7 +70,9 @@ public class CreateFamilyController {
 
         // Check if the user is logged in, redirects to the login page if not.
         User user = (User) session.getAttribute("loggedInUser");
+        log.info("createFamilyPage get: User {} is attempting to access the family creation page", user);
         if (user == null) {
+            log.warn("createFamilyPage get: No logged in user found");
             return "redirect:/login";
         }
 
@@ -94,12 +103,15 @@ public class CreateFamilyController {
 
         // Check if the user is logged in, redirects to the login page if not.
         User user = (User) session.getAttribute("loggedInUser");
+        log.info("createFamily post: User {} is attempting to create a family named '{}'", user, familyNameForm.getFamilyName());
         if (user == null) {
+            log.warn("createFamily post: No logged in user found");
             return "redirect:/login";
         }
 
         // Return to the form if any field-level validation rules fail.
         if (result.hasErrors()) {
+            log.warn("createFamily post: Validation errors found with family name: '{}'", familyNameForm.getFamilyName());
             model.addAttribute("user", user);
             return "createFamily";
         }
