@@ -5,6 +5,8 @@ import edu.carroll.cs341.service.UserService;
 import edu.carroll.cs341.web.form.LoginForm;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -37,6 +39,11 @@ public class LoginController {
     private final UserService userService;
 
     /**
+     * Logger used to record controller operations and validation outcomes.
+     */
+    private final Logger log = LoggerFactory.getLogger(LoginController.class);
+
+    /**
      * Constructs the login controller with the service required to validate
      * user credentials.
      *
@@ -54,6 +61,7 @@ public class LoginController {
      */
     @GetMapping("/login")
     public String loginGet(Model model) {
+        log.info("loginGet: Displaying login page");
         // Provide a new form object for the user to fill out.
         model.addAttribute("loginForm", new LoginForm());
         return "login";
@@ -73,13 +81,16 @@ public class LoginController {
     @PostMapping("/login")
     public String loginPost(@Valid @ModelAttribute LoginForm loginForm, BindingResult result, HttpSession session) {
         // Return to the form if any field-level validation rules fail.
+        log.info("loginPost: User '{}' submitted login form", loginForm.getUsername());
         if (result.hasErrors()) {
+            log.info("loginPost: Form validation failed, displaying login page");
             return "login";
         }
 
         // Check the submitted credentials against the user service.
         User user = userService.validateUser(loginForm.getUsername(), loginForm.getPassword());
         if (user == null) {
+            log.info("loginPost: User '{}' submitted invalid credentials, displaying login page", loginForm.getUsername());
             // Add a form-level error when the credentials are not recognized.
             result.addError(new ObjectError("globalError", "Username and password do not match known users"));
             return "login";
