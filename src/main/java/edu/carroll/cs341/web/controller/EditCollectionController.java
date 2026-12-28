@@ -7,6 +7,8 @@ import edu.carroll.cs341.service.UserService;
 import edu.carroll.cs341.web.form.AddGameToCollectionForm;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -44,6 +46,11 @@ public class EditCollectionController {
     private final GamesOwnedService gamesOwnedService;
 
     /**
+     * Logger used to record controller operations and validation outcomes.
+     */
+    private final Logger log = LoggerFactory.getLogger(EditCollectionController.class);
+
+    /**
      * Constructs the controller with the services required to manage
      * game availability, user accounts, and game ownership.
      *
@@ -69,7 +76,9 @@ public class EditCollectionController {
     public String editCollectionPage(HttpSession session, Model model) {
         // Ensure a user is logged in, redirect to login page if not.
         User user = (User) session.getAttribute("loggedInUser");
+        log.info("editCollectionPage get: User '{}' attempted to access edit collection page", user);
         if (user == null) {
+            log.warn("editCollectionPage get: User attempted to access edit collection page without logging in");
             return "redirect:/login";
         }
 
@@ -109,12 +118,15 @@ public class EditCollectionController {
 
         // Ensure a user is logged in, redirect to login page if not.
         User user = (User) session.getAttribute("loggedInUser");
+        log.info("addGameToCollection post: User '{}' attempted to add game with ID {} to collection", user, gameID);
         if (user == null) {
+            log.warn("addGameToCollection post: User attempted to add game to collection without logging in");
             return "redirect:/login";
         }
 
         // Redisplay the collection page if the production year is invalid.
         if (bindingResult.hasErrors()) {
+            log.warn("addGameToCollection post: User '{}' failed to add game with information, gameID: '{}', year produced: '{}'", user, gameID, form.getYearProduced());
             model.addAttribute("user", user);
             model.addAttribute("games", gamesService.getAvailableGames(user));
             model.addAttribute("ownedGames", gamesOwnedService.getGamesOwnedByUsername(user));
@@ -142,7 +154,9 @@ public class EditCollectionController {
     public String deleteGameFromCollection(HttpSession session, Long gameOwnedID) {
         // Ensure a user is logged in, redirect to login page if not.
         User user = (User) session.getAttribute("loggedInUser");
+        log.info("deleteGameFromCollection: User '{}' attempted to remove game with ID {}", user, gameOwnedID);
         if (user == null) {
+            log.warn("deleteGameFromCollection: User attempted to remove game from collection without logging in");
             return "redirect:/login";
         }
 
