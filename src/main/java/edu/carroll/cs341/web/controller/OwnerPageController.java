@@ -2,6 +2,8 @@ package edu.carroll.cs341.web.controller;
 
 import edu.carroll.cs341.jpa.model.User;
 import jakarta.servlet.http.HttpSession;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,6 +24,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 public class OwnerPageController {
 
     /**
+     * Logger used to record controller operations and validation outcomes.
+     */
+    private final Logger log = LoggerFactory.getLogger(OwnerPageController.class);
+
+    /**
      * Displays the owner page and adds the user to the model
      * so that it can be accessed by the view.
      *
@@ -33,7 +40,9 @@ public class OwnerPageController {
     public String ownerPage(HttpSession session, Model model) {
         // Ensures the user is logged in, and if not redirects to the login page.
         User user = (User) session.getAttribute("loggedInUser");
+        log.info("User '{}' tried to access owner page", user);
         if (user == null) {
+            log.warn("User tried to access owner page without logging in");
             return "redirect:/login";
         }
 
