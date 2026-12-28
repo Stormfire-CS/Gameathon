@@ -31,30 +31,19 @@ import java.util.UUID;
 @Table(name = "family")
 public class Family {
 
-    /**
-     * The unique identifier assigned to the family by the database.
-     */
     @Id
     @GeneratedValue
     private Long familyID;
 
-    /**
-     * The unique name assigned to the family.
-     */
     @Column(name = "family_name", nullable = false)
     private String familyName;
 
-    /**
-     * The user who administers the family.
-     */
     @OneToOne
     @JoinColumn(name = "family_admin", nullable = false, unique = true)
     private User familyAdmin;
 
-    /**
-     * A unique identifier used to distinguish this family from other families.
-     */
-    @Column(name = "family_identifier", nullable = false, unique = true, updatable = false)
+    @Column(name = "family_identifier", nullable = false,
+            unique = true, updatable = false)
     private String familyIdentifier = UUID.randomUUID().toString();
 
     /**

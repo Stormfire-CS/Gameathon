@@ -263,7 +263,7 @@ public class FamilyMembershipServiceImpl implements FamilyMembershipService {
 
         // A non-null membership is required to accept a request.
         if (familyMembership == null) {
-            log.error("acceptRequest: user is null");
+            log.error("acceptRequest: familyMembership is null");
             return false;
         }
 

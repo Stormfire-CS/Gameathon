@@ -120,10 +120,9 @@ public class FamilyServiceImpl implements FamilyService {
         }
 
         // Assign the creator as the administrator of the new family.
-        Family family = new Family(cleanedName, user);
 
         // Save the family first so its generated ID is available for membership.
-        family = familiesRepo.save(family);
+        Family family = familiesRepo.save(new Family(cleanedName, user));
 
         // The creator automatically becomes an accepted member of the family.
         FamilyMembership membership = new FamilyMembership(family, user, ACCEPTED);

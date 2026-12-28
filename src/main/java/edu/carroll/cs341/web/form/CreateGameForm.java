@@ -20,7 +20,7 @@ import jakarta.validation.constraints.Size;
  *
  * <p><b>Sources Used:</b></p>
  * <ul>
- *   <li>ChatGPT – Assisted with developing Javadoc comments
+ *   <li>ChatGPT - Assisted with developing Javadoc comments
  *   </ul>
  *
  * @author Max Montowski

@@ -26,11 +26,6 @@ import java.util.Objects;
 public class User {
 
     /**
-     * The serialization version identifier.
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
      * The unique database identifier for this login record.
      */
     @Id
@@ -59,7 +54,7 @@ public class User {
      * The family associated with this user, if any.
      */
     @ManyToOne
-    @JoinColumn(name = "family", nullable = true)
+    @JoinColumn(name = "familyId", nullable = true)
     private Family family;
 
     /**
