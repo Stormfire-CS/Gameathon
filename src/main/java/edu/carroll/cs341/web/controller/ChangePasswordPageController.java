@@ -5,6 +5,8 @@ import edu.carroll.cs341.service.UserService;
 import edu.carroll.cs341.web.form.EditPasswordForm;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -35,6 +37,11 @@ public class ChangePasswordPageController {
     private final UserService userService;
 
     /**
+     * Logger used to record service operations and validation outcomes.
+     */
+    private static final Logger log = LoggerFactory.getLogger(ChangePasswordPageController.class);
+
+    /**
      * Constructs the password change page controller.
      *
      * @param userService the service used to perform user account operations
@@ -61,13 +68,16 @@ public class ChangePasswordPageController {
 
         // Check if the user is logged in, redirects to the login page if not.
         User user = (User) session.getAttribute("loggedInUser");
+        log.info("changePassword get: '{}' requested change password page", user);
         if (user == null) {
+            log.warn("changePassword get: user not logged in");
             return "redirect:/login";
         }
 
         // Check if the user is authorized to change their password, redirects to the account editing page if not.
         User passUser = (User) passwordSession.getAttribute("loggedInUser");
         if (passUser == null) {
+            log.warn("changePassword get: user not authorized to change password");
             return "redirect:/editAccount";
         }
 
@@ -99,18 +109,22 @@ public class ChangePasswordPageController {
                                  BindingResult bindingResult, Model model) {
         // Check if the user is logged in, redirects to the login page if not.
         User user = (User) session.getAttribute("loggedInUser");
+        log.info("changePassword post: '{}' tried to change password", user);
         if (user == null) {
+            log.warn("changePassword post: user not logged in");
             return "redirect:/login";
         }
 
         // Check if the user is authorized to change their password, redirects to the account editing page if not.
         User passUser = (User) passwordSession.getAttribute("loggedInUser");
         if (passUser == null) {
+            log.warn("changePassword post: user not authorized to change password");
             return "redirect:/editAccount";
         }
 
         // Check if the submitted password values are valid, redirects to the password change page if not.
         if (bindingResult.hasErrors()) {
+            log.warn("changePassword post: invalid password values submitted");
             model.addAttribute("user", user);
             return "changePasswordPage";
         }
