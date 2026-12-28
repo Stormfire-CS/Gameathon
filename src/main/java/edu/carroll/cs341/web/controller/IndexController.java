@@ -1,5 +1,7 @@
 package edu.carroll.cs341.web.controller;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
@@ -19,12 +21,18 @@ import org.springframework.web.bind.annotation.GetMapping;
 public class IndexController {
 
     /**
+     * Logger used to record controller operations and validation outcomes.
+     */
+    private final Logger log = LoggerFactory.getLogger(IndexController.class);
+
+    /**
      * Displays the application's index page when the root URL is accessed.
      *
      * @return the name of the Thymeleaf view for the index page
      */
     @GetMapping("/")
     public String index() {
+        log.info("index get: User requested index page");
         // Return the view name that Spring uses to resolve the index page.
         return "index";
     }
