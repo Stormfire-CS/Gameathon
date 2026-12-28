@@ -5,6 +5,8 @@ import edu.carroll.cs341.service.UserService;
 import edu.carroll.cs341.web.form.LoginForm;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -37,6 +39,12 @@ public class EnterPasswordPageController {
     private final UserService userService;
 
     /**
+     * Logger used to record controller operations and validation outcomes.
+     */
+    private final Logger log = LoggerFactory.getLogger(EnterPasswordPageController.class);
+
+
+    /**
      * Constructs the password entry page controller.
      *
      * @param userService the service used to perform user account operations
@@ -60,7 +68,9 @@ public class EnterPasswordPageController {
     public String enterPasswordPageGet(HttpSession session, Model model) {
         // Ensure the user is logged in and if not redirects to login page.
         User user = (User) session.getAttribute("loggedInUser");
+        log.info("enterPasswordPage get: User '{}' requested password entry page", user);
         if (user == null) {
+            log.warn("enterPasswordPage get: User not logged in");
             return "redirect:/login";
         }
 
@@ -93,12 +103,15 @@ public class EnterPasswordPageController {
     public String enterPasswordPagePost(@Valid @ModelAttribute LoginForm loginForm, BindingResult result, HttpSession session, HttpSession passwordSession, Model model) {
         // Ensure the user is logged in and if not redirects to login page.
         User user = (User) session.getAttribute("loggedInUser");
+        log.info("enterPasswordPage post: User '{}' tried to validate password", user);
         if (user == null) {
+            log.warn("enterPasswordPage post: User not logged in");
             return "redirect:/login";
         }
 
         // If the form has errors, return to the password entry page.
         if (result.hasErrors()) {
+            log.warn("enterPasswordPage post: User '{}' submitted an invalid password", user);
             model.addAttribute("user", user);
             return "enterPasswordPage";
         }
@@ -108,6 +121,7 @@ public class EnterPasswordPageController {
 
         // If the password is incorrect, return to the password entry page.
         if (validatingUser == null) {
+            log.warn("enterPasswordPage post: User '{}' submitted an incorrect password", user);
             model.addAttribute("user", user);
             model.addAttribute("passwordError", "Incorrect password.");
             return "enterPasswordPage";
