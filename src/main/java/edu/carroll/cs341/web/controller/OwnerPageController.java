@@ -40,9 +40,9 @@ public class OwnerPageController {
     public String ownerPage(HttpSession session, Model model) {
         // Ensures the user is logged in, and if not redirects to the login page.
         User user = (User) session.getAttribute("loggedInUser");
-        log.info("User '{}' tried to access owner page", user);
+        log.info("ownerPage: User '{}' tried to access owner page", user);
         if (user == null) {
-            log.warn("User tried to access owner page without logging in");
+            log.warn("ownerPage: User tried to access owner page without logging in");
             return "redirect:/login";
         }
 
